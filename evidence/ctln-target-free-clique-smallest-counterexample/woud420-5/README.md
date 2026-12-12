@@ -22,6 +22,22 @@ For λ greater than the maximum missing degree, let Wk count all length-k direct
 
 Necessary characteristic coefficient and small Hurwitz-minor tests reject additional matrices. The remaining Routh table is propagated with outward binary64 intervals and scaled only by positive leading entries. An ambiguous pivot falls back to exact integer Hurwitz determinants. The surviving stable matrices are tested for positive equilibrium by exact Bareiss/Cramer determinants. The known nine-neuron control is also checked entirely with Python integers. Its full support leaves no outside inequalities.
 
+## An exact cutoff at order eight
+
+This shortcut uses CleitinBala’s [candidate #719](https://github.com/CleitinBala/left-to-solve-biology/tree/32a94a6dfe46a1578c39f9b828da60ebe82c8062/evidence/ctln-target-free-clique-smallest-counterexample/CleitinBala-3). The recurrence below uses consecutive Newton inequalities for the even and odd coefficients. The graph search and the witness are unchanged.
+
+Write h for the number of missing arcs plus the number of reciprocal missing pairs. For M = J+N, tr(M) = 8 and tr(M²) = 64+2h. Write bⱼ for the coefficients of det(zI+M), in descending order. Then b₀=1, b₁=8 and b₂=−h. Since A = I+3M,
+
+    det(zI+A) = Σⱼ 3ʲ bⱼ (z+1)^(8−j).
+
+In particular c₁=32 and c₂=196−9h. All coefficients must be positive for strict stability, so h≤21. Given b₀ through bₖ₋₁ the displayed identity fixes cₖ modulo 3ᵏ. The second Hurwitz determinant gives c₃<32c₂.
+
+For k≥4, let r be the parity of k, d=4−r and j=⌊k/2⌋. By Hermite–Biehler, strict stability makes each parity part a polynomial in z² with negative real roots after removing the factor z from the odd part. Newton’s inequalities give log concavity of c₂ⱼ₊ᵣ / binom(d,j), so
+
+    cₖ ≤ (d−j+1)(j−1)cₖ₋₂² / ((d−j+2)j cₖ₋₄).
+
+For each h from 19 through 21, check_budget enumerates the positive integers satisfying these bounds and congruences, recovering each bₖ by exact division. It tests every completed polynomial with integer Hurwitz determinants. The respective numbers of completions are 11, 0 and 0. None is strictly stable. The graph search can therefore stop at h=18. As an extra check, extending this calculation down to h=18 gives 14 stable polynomials among 1,959 completions, so the same argument cannot exclude that level.
+
 ## Replay
 
-Run the project checker with Python 3.12 and NumPy. The final line is {"interval":["9","9"]}. The project’s offline Docker runner reproduced the same interval in 530 seconds.
+Run the project checker with Python 3.12 and NumPy. The final line is {"interval":["9","9"]}. The project’s offline Docker runner reproduced the same interval in 96 seconds with the order-eight cutoff.

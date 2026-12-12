@@ -250,10 +250,37 @@ def coefficients_for_batch(codes, mutual, walks, cyclic_triples, degrees, n, shi
     return codes, matrix, np.column_stack(coefficients)
 
 
+def check_budget():
+    """Test all possible characteristic polynomials with n=8 and h>=19."""
+    def extend(b, c):
+        k = len(c)
+        if k == 9:
+            if is_hurwitz(c):
+                raise ArithmeticError(f"unexcluded polynomial: {c}")
+            return
+        if k == 3:
+            limit = c[1]*c[2] - 1
+        else:
+            degree, j = 4 - k%2, k//2
+            limit = ((degree-j+1)*(j-1)*c[k-2]**2
+                     // ((degree-j+2)*j*c[k-4]))
+        # det(zI+A) = sum_j 3^j b_j (z+1)^(8-j), b_j integral.
+        base = sum(math.comb(8-j,k-j)*3**j*x for j,x in enumerate(b))
+        step = 3**k
+        for value in range((base-1)%step+1, limit+1, step):
+            extend(b+[(value-base)//step], c+[value])
+
+    for h in range(19,22):
+        extend([1,8,-h], [1,32,196-9*h])
+
+
 class Enumeration:
     def __init__(self, n):
         self.n = n
         self.cap = (7*n*(n-1)//2-1)//9
+        if n == 8:
+            check_budget()
+            self.cap = 18
         self.shifts = 8*np.arange(n, dtype=np.uint64)
         candidates = BITS[:1 << n]
         self.rows = [[candidates[((candidates >> i) & 1 == 0) & (COUNTS[candidates] == d)]
